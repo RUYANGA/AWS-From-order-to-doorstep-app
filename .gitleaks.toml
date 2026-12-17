@@ -1,0 +1,11 @@
+# Secret scanning config used by the pipeline (gitleaks default rules + ours).
+[extend]
+useDefault = true
+
+[[rules]]
+id = "github-token"
+description = "GitHub token committed by mistake"
+regex = '''(ghp_|gho_|ghs_|github_pat_)[A-Za-z0-9_]{20,}'''
+
+[allowlist]
+paths = ['''frontend/config\.example\.js''']
