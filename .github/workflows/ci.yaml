@@ -1,0 +1,56 @@
+# App repository CI: from-order-to-doorstep-app
+# (Lambda code, web frontend, unit tests).
+#
+# Every push / pull request: unit tests + secret scan.
+# Push to main: asks the infra repository (from-order-to-doorstep-infra) to
+# build and deploy this new version, through a repository_dispatch event.
+#
+# Settings in this repository (Settings -> Secrets and variables -> Actions):
+#   variable INFRA_REPOSITORY       owner/from-order-to-doorstep-infra
+#   secret   INFRA_DISPATCH_TOKEN   fine-grained token, infra repo only,
+#                                   "Contents: read and write" (to send the event).
+#                                   Optional: without it, deploy infra by hand.
+# Amplify Hosting also watches this repository and rebuilds the web app on
+# every push to the branch the infra stack connected it to.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Unit tests
+        uses: ./.github/actions/test
+        with: { python-version: "3.12" }
+      - name: No secrets in the repository
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  trigger-infra-deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Tell the infra repository a new app version is ready
+        env:
+          GH_TOKEN: ${{ secrets.INFRA_DISPATCH_TOKEN }}
+          INFRA_REPOSITORY: ${{ vars.INFRA_REPOSITORY }}
+        run: |
+          if [ -z "$GH_TOKEN" ] || [ -z "$INFRA_REPOSITORY" ]; then
+            echo "INFRA_DISPATCH_TOKEN or INFRA_REPOSITORY not set: run the infra pipeline by hand."
+            exit 0
+          fi
+          gh api "repos/${INFRA_REPOSITORY}/dispatches" \
+            -f event_type=app-updated \
+            -f "client_payload[ref]=${GITHUB_SHA}"
