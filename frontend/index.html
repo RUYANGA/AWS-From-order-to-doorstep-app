@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Onward</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <strong>Onward</strong>
+    <span id="who"></span>
+    <button id="signOut" class="link" hidden>Sign out</button>
+  </header>
+
+  <main>
+    <p id="message" role="status"></p>
+
+    <!-- Signed out -->
+    <section id="auth">
+      <h1>Sign in</h1>
+      <form id="signInForm">
+        <label>Email <input name="email" type="email" required autocomplete="username"></label>
+        <label>Password <input name="password" type="password" required autocomplete="current-password"></label>
+        <button>Sign in</button>
+      </form>
+
+      <h2>New customer?</h2>
+      <form id="signUpForm">
+        <label>Email <input name="email" type="email" required autocomplete="email"></label>
+        <label>Password <input name="password" type="password" required minlength="10" autocomplete="new-password">
+          <small>At least 10 characters with upper case, lower case and a number.</small></label>
+        <button>Create customer account</button>
+      </form>
+      <p class="note">Riders: your account is created by Onward. Sign in with the temporary password you were emailed.</p>
+
+      <form id="confirmForm" hidden>
+        <h2>Confirm your email</h2>
+        <label>Code from your email <input name="code" required inputmode="numeric" autocomplete="one-time-code"></label>
+        <button>Confirm</button>
+      </form>
+
+      <form id="newPasswordForm" hidden>
+        <h2>Choose a new password</h2>
+        <label>New password <input name="password" type="password" required minlength="10" autocomplete="new-password"></label>
+        <button>Set password and sign in</button>
+      </form>
+    </section>
+
+    <!-- Customer -->
+    <section id="customer" hidden>
+      <h1>Place an order</h1>
+      <form id="orderForm">
+        <label>What should we deliver? <input name="items" required maxlength="500" placeholder="2 boxes of books"></label>
+        <label>Delivery address <input name="address" required maxlength="300" placeholder="KG 7 Ave, Kigali"></label>
+        <button>Place order</button>
+      </form>
+      <h2>My orders <button id="refreshOrders" class="link">Refresh</button></h2>
+      <ul id="orders" class="list"></ul>
+    </section>
+
+    <!-- Rider -->
+    <section id="rider" hidden>
+      <h1>Open deliveries <button id="refreshDeliveries" class="link">Refresh</button></h1>
+      <ul id="deliveries" class="list"></ul>
+    </section>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
