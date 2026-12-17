@@ -1,0 +1,18 @@
+# App CI: unit tests for the Lambda code (roles, poison handling, idempotency,
+# event contents). Runs inside from-order-to-doorstep-app/, wherever it is.
+name: App - unit tests
+description: Install test dependencies and run the app's pytest suite.
+inputs:
+  python-version:
+    description: Python version (matches the Lambda runtime).
+    default: "3.12"
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with: { python-version: "${{ inputs.python-version }}" }
+    - shell: bash
+      run: pip install pytest boto3
+    - shell: bash
+      working-directory: ${{ github.action_path }}/../../..
+      run: pytest -q tests
