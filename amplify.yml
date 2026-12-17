@@ -1,0 +1,18 @@
+# Amplify Hosting build for the static web app in frontend/ (this repository).
+# The Amplify app itself is created by the infra repository's SAM template.
+# The SAM stack sets these environment variables on the Amplify branch, so the
+# app always points at the API and user pool of its own environment.
+version: 1
+frontend:
+  phases:
+    build:
+      commands:
+        - test -n "$ONWARD_API_URL" -a -n "$ONWARD_USER_POOL_ID" -a -n "$ONWARD_USER_POOL_CLIENT_ID" -a -n "$ONWARD_REGION"
+        - >-
+          printf 'window.ONWARD_CONFIG = {"apiUrl":"%s","userPoolId":"%s","clientId":"%s","region":"%s"};\n'
+          "$ONWARD_API_URL" "$ONWARD_USER_POOL_ID" "$ONWARD_USER_POOL_CLIENT_ID" "$ONWARD_REGION"
+          > frontend/config.js
+  artifacts:
+    baseDirectory: frontend
+    files:
+      - "**/*"
