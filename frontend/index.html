@@ -3,68 +3,216 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Onward</title>
+  <meta name="theme-color" content="#0f2a4a">
+  <meta name="description" content="Onward: order a delivery and follow it to your door.">
+  <title>Onward · From order to doorstep</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f2a4a'/%3E%3Cpath d='M9 17l5 5 9-11' stroke='%23f5a524' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <strong>Onward</strong>
-    <span id="who"></span>
-    <button id="signOut" class="link" hidden>Sign out</button>
-  </header>
+  <!-- Icons, referenced with <use href="#i-..."> -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-logo" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M9 17l5 5 9-11" stroke="#f5a524" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1112 0v5l2 2H4l2-2zM10 20a2 2 0 004 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 005 9.5C5 14.8 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="9.5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
 
-  <main>
-    <p id="message" role="status"></p>
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
 
-    <!-- Signed out -->
-    <section id="auth">
-      <h1>Sign in</h1>
-      <form id="signInForm">
-        <label>Email <input name="email" type="email" required autocomplete="username"></label>
-        <label>Password <input name="password" type="password" required autocomplete="current-password"></label>
-        <button>Sign in</button>
-      </form>
+  <!-- =============================================================== Signed out -->
+  <div id="auth" class="auth">
+    <aside class="auth-brand">
+      <div class="brand brand-light"><svg class="logo"><use href="#i-logo"/></svg><span>Onward</span></div>
+      <div class="auth-pitch">
+        <h1>From order to doorstep, without dropping a parcel.</h1>
+        <p>Order in seconds and follow every delivery until it reaches your door.</p>
+        <ul class="features">
+          <li><svg><use href="#i-box"/></svg><span><strong>Order in seconds</strong>Tell us what to deliver and where.</span></li>
+          <li><svg><use href="#i-bell"/></svg><span><strong>Riders alerted at once</strong>Every new order reaches our riders.</span></li>
+          <li><svg><use href="#i-camera"/></svg><span><strong>Photo proof of delivery</strong>You get an email when it's at your door.</span></li>
+        </ul>
+      </div>
+      <p class="auth-foot"><svg><use href="#i-shield"/></svg>Private by design: riders never see your email address.</p>
+    </aside>
 
-      <h2>New customer?</h2>
-      <form id="signUpForm">
-        <label>Email <input name="email" type="email" required autocomplete="email"></label>
-        <label>Password <input name="password" type="password" required minlength="10" autocomplete="new-password">
-          <small>At least 10 characters with upper case, lower case and a number.</small></label>
-        <button>Create customer account</button>
-      </form>
-      <p class="note">Riders: your account is created by Onward. Sign in with the temporary password you were emailed.</p>
+    <main class="auth-main">
+      <div class="auth-card">
+        <div class="brand brand-mobile"><svg class="logo"><use href="#i-logo"/></svg><span>Onward</span></div>
 
-      <form id="confirmForm" hidden>
-        <h2>Confirm your email</h2>
-        <label>Code from your email <input name="code" required inputmode="numeric" autocomplete="one-time-code"></label>
-        <button>Confirm</button>
-      </form>
+        <!-- Sign in / create account -->
+        <div id="stepStart">
+          <div class="tabs" role="tablist" aria-label="Account">
+            <button type="button" role="tab" id="tabSignIn" aria-selected="true" aria-controls="signInForm">Sign in</button>
+            <button type="button" role="tab" id="tabSignUp" aria-selected="false" aria-controls="signUpForm">Create account</button>
+          </div>
 
-      <form id="newPasswordForm" hidden>
-        <h2>Choose a new password</h2>
-        <label>New password <input name="password" type="password" required minlength="10" autocomplete="new-password"></label>
-        <button>Set password and sign in</button>
-      </form>
-    </section>
+          <form id="signInForm" role="tabpanel" aria-labelledby="tabSignIn" novalidate>
+            <h2>Welcome back</h2>
+            <p class="muted">Sign in as a customer or a rider.</p>
+            <div class="field">
+              <label for="siEmail">Email</label>
+              <input id="siEmail" name="email" type="email" required autocomplete="username" placeholder="you@example.com">
+            </div>
+            <div class="field">
+              <div class="label-row"><label for="siPassword">Password</label><button type="button" class="link" id="forgotLink">Forgot password?</button></div>
+              <div class="password"><input id="siPassword" name="password" type="password" required autocomplete="current-password"><button type="button" class="reveal" aria-label="Show password"><svg><use href="#i-eye"/></svg></button></div>
+            </div>
+            <button class="btn btn-primary btn-block" type="submit"><span>Sign in</span></button>
+          </form>
 
-    <!-- Customer -->
-    <section id="customer" hidden>
-      <h1>Place an order</h1>
-      <form id="orderForm">
-        <label>What should we deliver? <input name="items" required maxlength="500" placeholder="2 boxes of books"></label>
-        <label>Delivery address <input name="address" required maxlength="300" placeholder="KG 7 Ave, Kigali"></label>
-        <button>Place order</button>
-      </form>
-      <h2>My orders <button id="refreshOrders" class="link">Refresh</button></h2>
-      <ul id="orders" class="list"></ul>
-    </section>
+          <form id="signUpForm" role="tabpanel" aria-labelledby="tabSignUp" hidden novalidate>
+            <h2>Create your customer account</h2>
+            <p class="muted">It takes a minute. We'll email you a code to confirm it's you.</p>
+            <div class="field">
+              <label for="suEmail">Email</label>
+              <input id="suEmail" name="email" type="email" required autocomplete="email" placeholder="you@example.com">
+            </div>
+            <div class="field">
+              <label for="suPassword">Password</label>
+              <div class="password"><input id="suPassword" name="password" type="password" required minlength="10" autocomplete="new-password" data-rules="suRules"><button type="button" class="reveal" aria-label="Show password"><svg><use href="#i-eye"/></svg></button></div>
+              <ul class="rules" id="suRules" aria-label="Password requirements">
+                <li data-rule="length">10+ characters</li><li data-rule="upper">An upper-case letter</li>
+                <li data-rule="lower">A lower-case letter</li><li data-rule="number">A number</li>
+              </ul>
+            </div>
+            <button class="btn btn-primary btn-block" type="submit"><span>Create account</span></button>
+          </form>
 
-    <!-- Rider -->
-    <section id="rider" hidden>
-      <h1>Open deliveries <button id="refreshDeliveries" class="link">Refresh</button></h1>
-      <ul id="deliveries" class="list"></ul>
-    </section>
-  </main>
+          <p class="rider-note"><strong>Are you an Onward rider?</strong> Your account is created for you. Sign in with the temporary password we emailed you.</p>
+        </div>
+
+        <!-- Confirm email -->
+        <form id="confirmForm" hidden novalidate>
+          <h2>Check your email</h2>
+          <p class="muted">We sent a confirmation code to <strong id="confirmEmail"></strong>.</p>
+          <div class="field">
+            <label for="cfCode">Confirmation code</label>
+            <input id="cfCode" name="code" required inputmode="numeric" autocomplete="one-time-code" class="code" maxlength="8" placeholder="123456">
+          </div>
+          <button class="btn btn-primary btn-block" type="submit"><span>Confirm and sign in</span></button>
+          <div class="row-links"><button type="button" class="link" id="resendCode">Send a new code</button><button type="button" class="link back">Back to sign in</button></div>
+        </form>
+
+        <!-- Rider first sign-in -->
+        <form id="newPasswordForm" hidden novalidate>
+          <h2>Welcome to Onward</h2>
+          <p class="muted">Choose your own password to replace the temporary one.</p>
+          <div class="field">
+            <label for="npPassword">New password</label>
+            <div class="password"><input id="npPassword" name="password" type="password" required minlength="10" autocomplete="new-password" data-rules="npRules"><button type="button" class="reveal" aria-label="Show password"><svg><use href="#i-eye"/></svg></button></div>
+            <ul class="rules" id="npRules" aria-label="Password requirements">
+              <li data-rule="length">10+ characters</li><li data-rule="upper">An upper-case letter</li>
+              <li data-rule="lower">A lower-case letter</li><li data-rule="number">A number</li>
+            </ul>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit"><span>Save password and continue</span></button>
+        </form>
+
+        <!-- Forgot password -->
+        <form id="forgotForm" hidden novalidate>
+          <h2>Reset your password</h2>
+          <p class="muted">Enter your email and we'll send you a reset code.</p>
+          <div class="field">
+            <label for="fgEmail">Email</label>
+            <input id="fgEmail" name="email" type="email" required autocomplete="username" placeholder="you@example.com">
+          </div>
+          <button class="btn btn-primary btn-block" type="submit"><span>Send reset code</span></button>
+          <div class="row-links"><button type="button" class="link back">Back to sign in</button></div>
+        </form>
+
+        <form id="resetForm" hidden novalidate>
+          <h2>Choose a new password</h2>
+          <p class="muted">Enter the code we sent to <strong id="resetEmail"></strong>.</p>
+          <div class="field">
+            <label for="rsCode">Reset code</label>
+            <input id="rsCode" name="code" required inputmode="numeric" autocomplete="one-time-code" class="code" maxlength="8" placeholder="123456">
+          </div>
+          <div class="field">
+            <label for="rsPassword">New password</label>
+            <div class="password"><input id="rsPassword" name="password" type="password" required minlength="10" autocomplete="new-password" data-rules="rsRules"><button type="button" class="reveal" aria-label="Show password"><svg><use href="#i-eye"/></svg></button></div>
+            <ul class="rules" id="rsRules" aria-label="Password requirements">
+              <li data-rule="length">10+ characters</li><li data-rule="upper">An upper-case letter</li>
+              <li data-rule="lower">A lower-case letter</li><li data-rule="number">A number</li>
+            </ul>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit"><span>Reset password</span></button>
+          <div class="row-links"><button type="button" class="link back">Back to sign in</button></div>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <!-- =============================================================== Signed in -->
+  <div id="app" hidden>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand"><svg class="logo"><use href="#i-logo"/></svg><span>Onward</span></div>
+        <span id="rolePill" class="role-pill"></span>
+        <div class="user">
+          <span id="avatar" class="avatar" aria-hidden="true"></span>
+          <span id="who" class="who"></span>
+          <button id="signOut" class="btn btn-ghost btn-sm" type="button"><svg><use href="#i-out"/></svg><span>Sign out</span></button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Customer -->
+      <section id="customer" hidden>
+        <div class="page-head">
+          <div><h1>Your deliveries</h1><p class="muted">Place an order and follow it until it's at your door.</p></div>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><span class="stat-label">All orders</span><span class="stat-value" id="statTotal">–</span></div>
+          <div class="stat stat-waiting"><span class="stat-label">On the way</span><span class="stat-value" id="statWaiting">–</span></div>
+          <div class="stat stat-done"><span class="stat-label">Delivered</span><span class="stat-value" id="statDelivered">–</span></div>
+        </div>
+
+        <div class="layout">
+          <form id="orderForm" class="card" novalidate>
+            <h2 class="card-title"><svg><use href="#i-box"/></svg>New delivery</h2>
+            <div class="field">
+              <label for="ofItems">What should we deliver?</label>
+              <textarea id="ofItems" name="items" required maxlength="500" rows="3" placeholder="e.g. 2 boxes of books"></textarea>
+              <span class="hint"><span id="itemsCount">0</span>/500</span>
+            </div>
+            <div class="field">
+              <label for="ofAddress">Delivery address</label>
+              <input id="ofAddress" name="address" required maxlength="300" autocomplete="street-address" placeholder="e.g. KG 7 Ave, Kigali">
+            </div>
+            <button class="btn btn-primary btn-block" type="submit"><span>Place order</span></button>
+            <p class="fine">Our riders are told about your order straight away. We'll email you when it's delivered.</p>
+          </form>
+
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title"><svg><use href="#i-clock"/></svg>Order history</h2>
+              <button id="refreshOrders" class="btn btn-ghost btn-sm" type="button" aria-label="Refresh orders"><svg><use href="#i-refresh"/></svg><span>Refresh</span></button>
+            </div>
+            <ul id="orders" class="orders"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Rider -->
+      <section id="rider" hidden>
+        <div class="page-head">
+          <div><h1>Open deliveries <span id="openCount" class="count"></span></h1><p class="muted">Deliver the parcel, then take a photo at the door to complete it.</p></div>
+          <button id="refreshDeliveries" class="btn btn-ghost" type="button"><svg><use href="#i-refresh"/></svg><span>Refresh</span></button>
+        </div>
+        <ul id="deliveries" class="deliveries"></ul>
+      </section>
+    </main>
+  </div>
 
   <script src="config.js"></script>
   <script src="app.js"></script>
